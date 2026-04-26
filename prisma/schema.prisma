@@ -1,0 +1,110 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+   output   = "../generated/prisma"
+}
+
+//////////////////////////////////////////////////////
+// PRODUCT
+//////////////////////////////////////////////////////
+
+model Product {
+  id          String   @id
+  name        String
+  description String
+
+  entries     Entry[]
+  counters    Counter[]
+
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([name])
+  @@map("product")
+}
+
+//////////////////////////////////////////////////////
+// SHIFT DEFINITION
+//////////////////////////////////////////////////////
+
+model ShiftDef {
+  shiftNo   Int    @id    @map("shift_no")
+  label     String
+  startHour Int           @map("start_hour")
+  endHour   Int           @map("end_hour")
+
+  entries   Entry[]
+  counters  Counter[]
+
+  @@map("shift_def")
+}
+
+//////////////////////////////////////////////////////
+// USER
+//////////////////////////////////////////////////////
+
+model User {
+  id           String   @id
+  name         String
+  role         String   @default("OPERATOR")  // "ADMIN" | "OPERATOR"
+  passwordHash String                          @map("password_hash")
+  isActive     Boolean  @default(true)         @map("is_active")
+
+  entries      Entry[]  @relation("OperatorEntries")
+
+  createdAt    DateTime @default(now())        @map("created_at")
+
+  @@map("user")
+}
+
+//////////////////////////////////////////////////////
+// ENTRY
+//////////////////////////////////////////////////////
+
+model Entry {
+  id         Int      @id @default(autoincrement())
+  entryId    String   @unique @map("entry_id")
+
+  productId  String                            @map("product_id")
+  product    Product  @relation(fields: [productId],  references: [id])
+
+  operatorId String                            @map("operator_id")
+  operator   User     @relation("OperatorEntries", fields: [operatorId], references: [id])
+
+  shiftNo    Int                               @map("shift_no")
+  shift      ShiftDef @relation(fields: [shiftNo], references: [shiftNo])
+
+  quantity   Int
+ 
+  status     String   @default("ACCEPTED")      // "CREATED" | "ACCEPTED" | "REJECTED"
+
+  dateStr    String                            @map("date_str")
+
+  createdAt  DateTime @default(now())          @map("created_at")
+  updatedAt  DateTime @updatedAt               @map("updated_at")
+
+  @@index([productId, shiftNo])
+  @@index([operatorId])
+  @@index([dateStr]) 
+
+  @@map("entry")
+}
+
+//////////////////////////////////////////////////////
+// COUNTER
+//////////////////////////////////////////////////////
+
+model Counter {
+  productId String   @map("product_id")
+  date      String
+  shiftNo   Int      @map("shift_no")
+  lastValue Int      @default(0) @map("last_value")
+
+  product  Product  @relation(fields: [productId], references: [id])
+  shiftDef ShiftDef @relation(fields: [shiftNo],   references: [shiftNo])
+
+  @@id([productId, date, shiftNo])
+  @@map("counter")
+}
