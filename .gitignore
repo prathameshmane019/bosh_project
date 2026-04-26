@@ -7,6 +7,8 @@ out
 .vscode
 /build
 /out
+.gitignore
+/prisma
 /generated/prisma
 /prisma/migrations
 /prisma/dev.db
