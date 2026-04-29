@@ -1,13 +1,75 @@
-import "dotenv/config";
-import { createRequire } from "module";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import 'dotenv/config'
+import path from 'path'
+import { app } from 'electron'
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+import { createRequire } from 'module'
+import Module from 'module'
+import fs from 'fs'
 
-const require = createRequire(import.meta.url);
-const { PrismaClient } = require("../../generated/prisma/client.js");
-const connectionString = `${process.env.DATABASE_URL}`;
-console.log(connectionString);
+// ── Fix module resolution for packaged app ────────────────────────────────────
+if (app.isPackaged) {
+  const resourcesNodeModules = path.join(process.resourcesPath, 'node_modules')
+  const originalNodeModulePaths = Module._nodeModulePaths.bind(Module)
+  Module._nodeModulePaths = (from) => {
+    const paths = originalNodeModulePaths(from)
+    if (!paths.includes(resourcesNodeModules)) paths.push(resourcesNodeModules)
+    return paths
+  }
+}
 
-const adapter = new PrismaBetterSqlite3({ url: connectionString });
-const prisma = new PrismaClient({ adapter });
+const require = createRequire(import.meta.url)
 
-export { prisma };
+// ── DB URL ────────────────────────────────────────────────────────────────────
+function getDbUrl() {
+  const envUrl = process.env.DATABASE_URL ?? ''
+  if (app.isPackaged) {
+    const relativePath = envUrl.replace(/^file:/, '') || 'data.db'
+    const dbFile = path.basename(relativePath)
+    const dbPath = path.join(app.getPath('userData'), dbFile)
+    return `file:${dbPath}`
+  }
+  return envUrl || 'file:./data.db'
+}
+
+export const dbUrl = getDbUrl()
+console.log('[DB] url:', dbUrl)
+
+function ensureDatabase() {
+  const dbPath = dbUrl.replace('file:', '')
+
+  const bundledDb = path.join(
+    process.resourcesPath,
+    'database',
+    'data.db'
+  )
+
+  const shouldCopy =
+    !fs.existsSync(dbPath) ||
+    fs.statSync(dbPath).size === 0
+
+  if (shouldCopy) {
+    fs.mkdirSync(path.dirname(dbPath), { recursive: true })
+
+    fs.copyFileSync(bundledDb, dbPath)
+
+    console.log('[DB] copied bundled database')
+  }
+
+  console.log('[DB] using:', dbPath)
+}
+ensureDatabase()
+
+// ── Load Prisma client ────────────────────────────────────────────────────────
+function loadPrismaClient() {
+  const clientPath = app.isPackaged
+    ? path.join(process.resourcesPath, 'generated', 'prisma', 'index.js')
+    : path.join(__dirname, '..', '..', 'generated', 'prisma', 'index.js')
+
+  console.log('[Prisma] loading from:', clientPath)
+  return require(clientPath).PrismaClient
+}
+
+const PrismaClient = loadPrismaClient()
+const adapter = new PrismaBetterSqlite3({ url: dbUrl })
+
+export const prisma = new PrismaClient({ adapter })

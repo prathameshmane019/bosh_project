@@ -77,9 +77,8 @@ model Entry {
   shift   ShiftDef @relation(fields: [shiftNo], references: [shiftNo])
 
   quantity Int
-  qrData   String @default("") @map("qr_data")
 
-  status String @default("CREATED") // "CREATED" | "ACCEPTED" | "REJECTED"
+  status String @default("ACCEPTED") // "CREATED" | "ACCEPTED" | "REJECTED"
 
   dateStr String @map("date_str")
 

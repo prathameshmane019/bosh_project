@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron'
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcryptjs'
 import { prisma } from '../database.js'
 import { requireAdmin, assertPayload } from './utils.js'
 

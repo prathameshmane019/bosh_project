@@ -152,7 +152,7 @@ export class PrismaClient<
    * 
    * Read more in our [docs](https://www.prisma.io/docs/orm/prisma-client/queries/transactions).
    */
-  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
+  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
 
   $transaction<R>(fn: (prisma: Omit<PrismaClient, runtime.ITXClientDenyList>) => $Utils.JsPromise<R>, options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<R>
 
@@ -259,8 +259,8 @@ export namespace Prisma {
   export import Exact = $Public.Exact
 
   /**
-   * Prisma Client JS version: 7.7.0
-   * Query Engine version: 75cbdc1eb7150937890ad5465d861175c6624711
+   * Prisma Client JS version: 7.8.0
+   * Query Engine version: 3c6e192761c0362d496ed980de936e2f3cebcd3a
    */
   export type PrismaVersion = {
     client: string
@@ -4675,7 +4675,6 @@ export namespace Prisma {
     operatorId: string | null
     shiftNo: number | null
     quantity: number | null
-    qrData: string | null
     status: string | null
     dateStr: string | null
     createdAt: Date | null
@@ -4689,7 +4688,6 @@ export namespace Prisma {
     operatorId: string | null
     shiftNo: number | null
     quantity: number | null
-    qrData: string | null
     status: string | null
     dateStr: string | null
     createdAt: Date | null
@@ -4703,7 +4701,6 @@ export namespace Prisma {
     operatorId: number
     shiftNo: number
     quantity: number
-    qrData: number
     status: number
     dateStr: number
     createdAt: number
@@ -4731,7 +4728,6 @@ export namespace Prisma {
     operatorId?: true
     shiftNo?: true
     quantity?: true
-    qrData?: true
     status?: true
     dateStr?: true
     createdAt?: true
@@ -4745,7 +4741,6 @@ export namespace Prisma {
     operatorId?: true
     shiftNo?: true
     quantity?: true
-    qrData?: true
     status?: true
     dateStr?: true
     createdAt?: true
@@ -4759,7 +4754,6 @@ export namespace Prisma {
     operatorId?: true
     shiftNo?: true
     quantity?: true
-    qrData?: true
     status?: true
     dateStr?: true
     createdAt?: true
@@ -4860,7 +4854,6 @@ export namespace Prisma {
     operatorId: string
     shiftNo: number
     quantity: number
-    qrData: string
     status: string
     dateStr: string
     createdAt: Date
@@ -4893,7 +4886,6 @@ export namespace Prisma {
     operatorId?: boolean
     shiftNo?: boolean
     quantity?: boolean
-    qrData?: boolean
     status?: boolean
     dateStr?: boolean
     createdAt?: boolean
@@ -4910,7 +4902,6 @@ export namespace Prisma {
     operatorId?: boolean
     shiftNo?: boolean
     quantity?: boolean
-    qrData?: boolean
     status?: boolean
     dateStr?: boolean
     createdAt?: boolean
@@ -4927,7 +4918,6 @@ export namespace Prisma {
     operatorId?: boolean
     shiftNo?: boolean
     quantity?: boolean
-    qrData?: boolean
     status?: boolean
     dateStr?: boolean
     createdAt?: boolean
@@ -4944,14 +4934,13 @@ export namespace Prisma {
     operatorId?: boolean
     shiftNo?: boolean
     quantity?: boolean
-    qrData?: boolean
     status?: boolean
     dateStr?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type EntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "entryId" | "productId" | "operatorId" | "shiftNo" | "quantity" | "qrData" | "status" | "dateStr" | "createdAt" | "updatedAt", ExtArgs["result"]["entry"]>
+  export type EntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "entryId" | "productId" | "operatorId" | "shiftNo" | "quantity" | "status" | "dateStr" | "createdAt" | "updatedAt", ExtArgs["result"]["entry"]>
   export type EntryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     product?: boolean | ProductDefaultArgs<ExtArgs>
     operator?: boolean | UserDefaultArgs<ExtArgs>
@@ -4982,7 +4971,6 @@ export namespace Prisma {
       operatorId: string
       shiftNo: number
       quantity: number
-      qrData: string
       status: string
       dateStr: string
       createdAt: Date
@@ -5419,7 +5407,6 @@ export namespace Prisma {
     readonly operatorId: FieldRef<"Entry", 'String'>
     readonly shiftNo: FieldRef<"Entry", 'Int'>
     readonly quantity: FieldRef<"Entry", 'Int'>
-    readonly qrData: FieldRef<"Entry", 'String'>
     readonly status: FieldRef<"Entry", 'String'>
     readonly dateStr: FieldRef<"Entry", 'String'>
     readonly createdAt: FieldRef<"Entry", 'DateTime'>
@@ -6985,7 +6972,6 @@ export namespace Prisma {
     operatorId: 'operatorId',
     shiftNo: 'shiftNo',
     quantity: 'quantity',
-    qrData: 'qrData',
     status: 'status',
     dateStr: 'dateStr',
     createdAt: 'createdAt',
@@ -7234,7 +7220,6 @@ export namespace Prisma {
     operatorId?: StringFilter<"Entry"> | string
     shiftNo?: IntFilter<"Entry"> | number
     quantity?: IntFilter<"Entry"> | number
-    qrData?: StringFilter<"Entry"> | string
     status?: StringFilter<"Entry"> | string
     dateStr?: StringFilter<"Entry"> | string
     createdAt?: DateTimeFilter<"Entry"> | Date | string
@@ -7251,7 +7236,6 @@ export namespace Prisma {
     operatorId?: SortOrder
     shiftNo?: SortOrder
     quantity?: SortOrder
-    qrData?: SortOrder
     status?: SortOrder
     dateStr?: SortOrder
     createdAt?: SortOrder
@@ -7271,7 +7255,6 @@ export namespace Prisma {
     operatorId?: StringFilter<"Entry"> | string
     shiftNo?: IntFilter<"Entry"> | number
     quantity?: IntFilter<"Entry"> | number
-    qrData?: StringFilter<"Entry"> | string
     status?: StringFilter<"Entry"> | string
     dateStr?: StringFilter<"Entry"> | string
     createdAt?: DateTimeFilter<"Entry"> | Date | string
@@ -7288,7 +7271,6 @@ export namespace Prisma {
     operatorId?: SortOrder
     shiftNo?: SortOrder
     quantity?: SortOrder
-    qrData?: SortOrder
     status?: SortOrder
     dateStr?: SortOrder
     createdAt?: SortOrder
@@ -7310,7 +7292,6 @@ export namespace Prisma {
     operatorId?: StringWithAggregatesFilter<"Entry"> | string
     shiftNo?: IntWithAggregatesFilter<"Entry"> | number
     quantity?: IntWithAggregatesFilter<"Entry"> | number
-    qrData?: StringWithAggregatesFilter<"Entry"> | string
     status?: StringWithAggregatesFilter<"Entry"> | string
     dateStr?: StringWithAggregatesFilter<"Entry"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Entry"> | Date | string
@@ -7557,7 +7538,6 @@ export namespace Prisma {
   export type EntryCreateInput = {
     entryId: string
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -7574,7 +7554,6 @@ export namespace Prisma {
     operatorId: string
     shiftNo: number
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -7584,7 +7563,6 @@ export namespace Prisma {
   export type EntryUpdateInput = {
     entryId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -7601,7 +7579,6 @@ export namespace Prisma {
     operatorId?: StringFieldUpdateOperationsInput | string
     shiftNo?: IntFieldUpdateOperationsInput | number
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -7615,7 +7592,6 @@ export namespace Prisma {
     operatorId: string
     shiftNo: number
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -7625,7 +7601,6 @@ export namespace Prisma {
   export type EntryUpdateManyMutationInput = {
     entryId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -7639,7 +7614,6 @@ export namespace Prisma {
     operatorId?: StringFieldUpdateOperationsInput | string
     shiftNo?: IntFieldUpdateOperationsInput | number
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -7912,7 +7886,6 @@ export namespace Prisma {
     operatorId?: SortOrder
     shiftNo?: SortOrder
     quantity?: SortOrder
-    qrData?: SortOrder
     status?: SortOrder
     dateStr?: SortOrder
     createdAt?: SortOrder
@@ -7932,7 +7905,6 @@ export namespace Prisma {
     operatorId?: SortOrder
     shiftNo?: SortOrder
     quantity?: SortOrder
-    qrData?: SortOrder
     status?: SortOrder
     dateStr?: SortOrder
     createdAt?: SortOrder
@@ -7946,7 +7918,6 @@ export namespace Prisma {
     operatorId?: SortOrder
     shiftNo?: SortOrder
     quantity?: SortOrder
-    qrData?: SortOrder
     status?: SortOrder
     dateStr?: SortOrder
     createdAt?: SortOrder
@@ -8406,7 +8377,6 @@ export namespace Prisma {
   export type EntryCreateWithoutProductInput = {
     entryId: string
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -8421,7 +8391,6 @@ export namespace Prisma {
     operatorId: string
     shiftNo: number
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -8484,7 +8453,6 @@ export namespace Prisma {
     operatorId?: StringFilter<"Entry"> | string
     shiftNo?: IntFilter<"Entry"> | number
     quantity?: IntFilter<"Entry"> | number
-    qrData?: StringFilter<"Entry"> | string
     status?: StringFilter<"Entry"> | string
     dateStr?: StringFilter<"Entry"> | string
     createdAt?: DateTimeFilter<"Entry"> | Date | string
@@ -8520,7 +8488,6 @@ export namespace Prisma {
   export type EntryCreateWithoutShiftInput = {
     entryId: string
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -8535,7 +8502,6 @@ export namespace Prisma {
     productId: string
     operatorId: string
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -8607,7 +8573,6 @@ export namespace Prisma {
   export type EntryCreateWithoutOperatorInput = {
     entryId: string
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -8622,7 +8587,6 @@ export namespace Prisma {
     productId: string
     shiftNo: number
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -8904,7 +8868,6 @@ export namespace Prisma {
     operatorId: string
     shiftNo: number
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -8920,7 +8883,6 @@ export namespace Prisma {
   export type EntryUpdateWithoutProductInput = {
     entryId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8935,7 +8897,6 @@ export namespace Prisma {
     operatorId?: StringFieldUpdateOperationsInput | string
     shiftNo?: IntFieldUpdateOperationsInput | number
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8948,7 +8909,6 @@ export namespace Prisma {
     operatorId?: StringFieldUpdateOperationsInput | string
     shiftNo?: IntFieldUpdateOperationsInput | number
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8979,7 +8939,6 @@ export namespace Prisma {
     productId: string
     operatorId: string
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -8995,7 +8954,6 @@ export namespace Prisma {
   export type EntryUpdateWithoutShiftInput = {
     entryId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9010,7 +8968,6 @@ export namespace Prisma {
     productId?: StringFieldUpdateOperationsInput | string
     operatorId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9023,7 +8980,6 @@ export namespace Prisma {
     productId?: StringFieldUpdateOperationsInput | string
     operatorId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9054,7 +9010,6 @@ export namespace Prisma {
     productId: string
     shiftNo: number
     quantity: number
-    qrData?: string
     status?: string
     dateStr: string
     createdAt?: Date | string
@@ -9064,7 +9019,6 @@ export namespace Prisma {
   export type EntryUpdateWithoutOperatorInput = {
     entryId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9079,7 +9033,6 @@ export namespace Prisma {
     productId?: StringFieldUpdateOperationsInput | string
     shiftNo?: IntFieldUpdateOperationsInput | number
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9092,7 +9045,6 @@ export namespace Prisma {
     productId?: StringFieldUpdateOperationsInput | string
     shiftNo?: IntFieldUpdateOperationsInput | number
     quantity?: IntFieldUpdateOperationsInput | number
-    qrData?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     dateStr?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
