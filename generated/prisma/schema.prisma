@@ -13,7 +13,7 @@ generator client {
 
 model Product {
   id          String @id
-  name        String
+  quantity    Int    @default(1)
   description String
 
   entries  Entry[]
@@ -21,7 +21,6 @@ model Product {
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  @@index([name])
   @@map("product")
 }
 
@@ -76,7 +75,7 @@ model Entry {
   shiftNo Int      @map("shift_no")
   shift   ShiftDef @relation(fields: [shiftNo], references: [shiftNo])
 
-  quantity Int
+  qrData String @default("") @map("qr_data")
 
   status String @default("ACCEPTED") // "CREATED" | "ACCEPTED" | "REJECTED"
 

@@ -27,9 +27,9 @@ export default function Navigation({ user, currentPage, onNavigate, onLogout }) 
 
         <div className="flex flex-wrap items-center justify-center gap-2">
           {navButton('Dashboard', 'dashboard')}
-          {navButton('Entries', 'entries')}
+          {navButton('Part no', 'entries')}
           {navButton('Products', 'products')}
-          {navButton('Shifts', 'shifts')}
+          {user.role === 'ADMIN' && navButton('Shifts', 'shifts')}
           {user.role === 'ADMIN' && navButton('Users', 'users')}
         </div>
 

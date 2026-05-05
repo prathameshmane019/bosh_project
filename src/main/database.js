@@ -22,6 +22,9 @@ const require = createRequire(import.meta.url)
 // ── DB URL ────────────────────────────────────────────────────────────────────
 function getDbUrl() {
   const envUrl = process.env.DATABASE_URL ?? ''
+  console.log('[DB] DATABASE_URL env:', envUrl)
+  console.log('[DB] app.isPackaged:', app.isPackaged)
+  console.log('[DB] process.resourcesPath:', process.resourcesPath)
   if (app.isPackaged) {
     const relativePath = envUrl.replace(/^file:/, '') || 'data.db'
     const dbFile = path.basename(relativePath)
@@ -73,3 +76,15 @@ const PrismaClient = loadPrismaClient()
 const adapter = new PrismaBetterSqlite3({ url: dbUrl })
 
 export const prisma = new PrismaClient({ adapter })
+
+// ── Run migrations ────────────────────────────────────────────────────────────
+export async function runMigrations() {
+  try {
+    console.log('[DB] Running migrations...')
+    await prisma.$queryRaw`PRAGMA foreign_keys = ON;`
+    console.log('[DB] Migrations completed')
+  } catch (error) {
+    console.error('[DB] Migration error:', error)
+    throw error
+  }
+}

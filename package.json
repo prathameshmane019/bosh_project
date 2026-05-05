@@ -39,10 +39,11 @@
       "node_modules/@prisma/engines/**/*",
       "node_modules/@prisma/adapter-better-sqlite3/**/*"
     ],
-    "win": {
-      "target": "nsis",
-      "icon": "build/icon.ico"
-    },
+  "win": {
+  "target": "nsis",
+  "icon": "build/icon.ico",
+  "signAndEditExecutable": false
+},
     "icon": "build/icon.ico",
     "npmRebuild": true
   },
@@ -54,7 +55,7 @@
     "build": "electron-vite build",
     "db:push": "prisma db push",
     "db:seed": "if exist prisma\\data.db del prisma\\data.db && npm run seed",
-  "seed": "node prisma/seed.js && npx electron-rebuild -f -w better-sqlite3",
+    "seed": "node prisma/seed.js && npx electron-rebuild -f -w better-sqlite3",
     "postinstall": "electron-builder install-app-deps",
     "build:unpack": "npm run db:seed && npm run build && electron-builder --dir",
     "build:win": "npm run db:seed && npm run build && electron-builder --win",
@@ -86,7 +87,7 @@
     "@vitejs/plugin-react": "^5.1.1",
     "better-sqlite3": "^12.9.0",
     "electron": "^39.2.6",
-    "electron-builder": "^26.0.12",
+    "electron-builder": "^26.8.1",
     "electron-rebuild": "^3.2.9",
     "electron-vite": "^5.0.0",
     "eslint": "^9.39.1",

@@ -22,7 +22,6 @@ async function main() {
     })
   }
   console.log('✔ Shifts seeded')
-
   await prisma.user.upsert({
     where: { id: 'ADMIN01' },
     update: {},
@@ -39,9 +38,10 @@ async function main() {
   await prisma.product.upsert({
     where: { id: '1234567890' },
     update: {},
+
     create: {
       id: '1234567890',
-      name: 'Bosch Chassis Unit A',
+      quantity: 100,
       description: 'Front chassis assembly',
     },
   })

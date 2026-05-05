@@ -8,6 +8,35 @@ export const registerShiftHandlers = () => {
     return prisma.shiftDef.findMany({ orderBy: { shiftNo: 'asc' } })
   })
 
+  ipcMain.handle('get-current-shift', async () => {
+    requireAuth()
+    const now = new Date()
+    const currentHour = now.getHours()
+    const currentMin = now.getMinutes()
+    const shifts = await prisma.shiftDef.findMany({ orderBy: { shiftNo: 'asc' } })
+    
+    for (const shift of shifts) {
+      const { startHour, startMin, endHour, endMin } = shift
+      const shiftStart = startHour * 60 + startMin
+      const shiftEnd = endHour * 60 + endMin
+      const currentTime = currentHour * 60 + currentMin
+      
+      if (shiftStart < shiftEnd) {
+        // Normal shift (doesn't wrap midnight)
+        if (currentTime >= shiftStart && currentTime < shiftEnd) {
+          return shift
+        }
+      } else {
+        // Night shift wrapping around midnight
+        if (currentTime >= shiftStart || currentTime < shiftEnd) {
+          return shift
+        }
+      }
+    }
+    // Fallback to first shift if none matches
+    return shifts[0] || null
+  })
+
   ipcMain.handle('create-shift-def', async (_, shiftData) => {
     requireAdmin()
     assertPayload(shiftData, ['shiftNo', 'label', 'startHour', 'endHour'])

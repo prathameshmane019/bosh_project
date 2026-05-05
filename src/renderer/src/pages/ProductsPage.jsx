@@ -23,7 +23,7 @@ async function exportToExcel(products) {
 
   const rows = products.map((p) => ({
     ID: p.id,
-    Name: p.name,
+    Quantity: p.quantity,
     Description: p.description,
     'Created At': p.createdAt ? new Date(p.createdAt).toLocaleString() : '',
   }))
@@ -33,7 +33,7 @@ async function exportToExcel(products) {
   // Column widths
   ws['!cols'] = [
     { wch: 20 },  // ID
-    { wch: 30 },  // Name
+    { wch: 15 },  // Quantity
     { wch: 50 },  // Description
     { wch: 22 },  // Created At
   ]
@@ -59,7 +59,7 @@ export default function ProductsPage({ user }) {
 
   const [formOpen, setFormOpen] = useState(false)
   const [formMode, setFormMode] = useState('create')
-  const [formData, setFormData] = useState({ id: '', name: '', description: '' })
+  const [formData, setFormData] = useState({ id: '', quantity: 1, description: '' })
   const [formError, setFormError] = useState(null)
   const [saving, setSaving] = useState(false)
 
@@ -91,23 +91,21 @@ export default function ProductsPage({ user }) {
   const filtered = search.trim()
     ? products.filter(
         (p) =>
-          p.id.toLowerCase().includes(search.toLowerCase()) ||
-          p.name.toLowerCase().includes(search.toLowerCase()) ||
-          (p.description ?? '').toLowerCase().includes(search.toLowerCase())
+          p.id.toLowerCase().includes(search.toLowerCase())
       )
     : products
 
   // ── Form helpers ──
   const startCreate = () => {
     setFormMode('create')
-    setFormData({ id: '', name: '', description: '' })
+    setFormData({ id: '', quantity: 1, description: '' })
     setFormError(null)
     setFormOpen(true)
   }
 
   const startEdit = (product) => {
     setFormMode('edit')
-    setFormData({ id: product.id, name: product.name, description: product.description })
+    setFormData({ id: product.id, quantity: product.quantity, description: product.description })
     setFormError(null)
     setFormOpen(true)
   }
@@ -129,7 +127,7 @@ export default function ProductsPage({ user }) {
         setProducts((prev) => [created, ...prev])
       } else {
         const updated = await window.api.updateProduct(formData.id, {
-          name: formData.name,
+          quantity: formData.quantity,
           description: formData.description,
         })
         setProducts((prev) =>
@@ -244,7 +242,7 @@ export default function ProductsPage({ user }) {
         <div className="px-6 md:px-0">
           <input
             type="search"
-            placeholder="Search by ID, name or description…"
+            placeholder="Search by ID…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full max-w-sm rounded-2xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
@@ -264,7 +262,7 @@ export default function ProductsPage({ user }) {
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-[0.18em] text-slate-500">
               <tr>
                 <th className="px-5 py-4">ID</th>
-                <th className="px-5 py-4">Name</th>
+                <th className="px-5 py-4">Quantity</th>
                 <th className="px-5 py-4">Description</th>
                 {isAdmin && <th className="px-5 py-4 text-right">Actions</th>}
               </tr>
@@ -285,7 +283,7 @@ export default function ProductsPage({ user }) {
                     <td className="px-5 py-4 font-mono text-xs font-semibold text-slate-900">
                       {product.id}
                     </td>
-                    <td className="px-5 py-4 font-medium">{product.name}</td>
+                    <td className="px-5 py-4 font-medium">{product.quantity}</td>
                     <td className="max-w-xs truncate px-5 py-4 text-slate-500" title={product.description}>
                       {product.description || <span className="italic text-slate-300">—</span>}
                     </td>
@@ -365,13 +363,14 @@ export default function ProductsPage({ user }) {
               />
             </Field>
 
-            <Field label="Name">
+            <Field label="Quantity">
               <input
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                type="number"
+                min="1"
+                value={formData.quantity}
+                onChange={(e) => setFormData({ ...formData, quantity: parseInt(e.target.value) || 1 })}
                 required
-                placeholder="Product name"
+                placeholder="Product quantity"
                 className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
               />
             </Field>
