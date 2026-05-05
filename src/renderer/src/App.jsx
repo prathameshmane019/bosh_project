@@ -90,7 +90,13 @@ function App() {
           {page === PAGES.DASHBOARD && <DashboardPage user={user} />}
           {page === PAGES.ENTRIES && <EntriesPage user={user} />}
           {page === PAGES.PRODUCTS && <ProductsPage user={user} />}
-          {page === PAGES.SHIFTS && <ShiftsPage user={user} />} 
+          {page === PAGES.SHIFTS && user.role === 'ADMIN' && <ShiftsPage user={user} />}
+          {page === PAGES.SHIFTS && user.role !== 'ADMIN' && (
+            <div className="rounded-[28px] border border-rose-200 bg-rose-50 p-10 text-center text-rose-700 shadow-sm">
+              <h2 className="text-2xl font-semibold text-slate-900">Access denied</h2>
+              <p className="mt-3 text-sm text-slate-700">Shift management is available only to admins.</p>
+            </div>
+          )} 
           {page === PAGES.USERS && user.role === 'ADMIN' && <UsersPage user={user} />}
           {page === PAGES.USERS && user.role !== 'ADMIN' && (
             <div className="rounded-[28px] border border-rose-200 bg-rose-50 p-10 text-center text-rose-700 shadow-sm">

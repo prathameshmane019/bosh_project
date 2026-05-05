@@ -119,7 +119,7 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
 
 exports.Prisma.ProductScalarFieldEnum = {
   id: 'id',
-  name: 'name',
+  quantity: 'quantity',
   description: 'description',
   createdAt: 'createdAt'
 };
@@ -146,7 +146,7 @@ exports.Prisma.EntryScalarFieldEnum = {
   productId: 'productId',
   operatorId: 'operatorId',
   shiftNo: 'shiftNo',
-  quantity: 'quantity',
+  qrData: 'qrData',
   status: 'status',
   dateStr: 'dateStr',
   createdAt: 'createdAt',

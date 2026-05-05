@@ -16,6 +16,7 @@ export const api = {
   deleteUser: (id) => ipcRenderer.invoke('delete-user', id),
 
   getShiftDefs: () => ipcRenderer.invoke('get-shift-defs'),
+  getCurrentShift: () => ipcRenderer.invoke('get-current-shift'),
   createShiftDef: (shiftData) => ipcRenderer.invoke('create-shift-def', shiftData),
   updateShiftDef: (shiftNo, changes) => ipcRenderer.invoke('update-shift-def', shiftNo, changes),
   deleteShiftDef: (shiftNo) => ipcRenderer.invoke('delete-shift-def', shiftNo),
@@ -26,4 +27,5 @@ export const api = {
   createEntry: (entryData) => ipcRenderer.invoke('create-entry', entryData),
   updateEntry: (entryId, changes) => ipcRenderer.invoke('update-entry', entryId, changes),
   deleteEntry: (entryId) => ipcRenderer.invoke('delete-entry', entryId),
+  bulkCreateAndPrint: (data) => ipcRenderer.invoke('bulk-create-and-print', data),
 }

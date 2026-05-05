@@ -112,8 +112,8 @@ function buildPrintHTML(entries, settings, qrCache) {
     const fields = []
     if (showDate)     fields.push(`<div><b>Date:</b> ${entry.dateStr}</div>`)
     if (showQty)      fields.push(`<div><b>Qty:</b> ${entry.quantity}</div>`)
-    if (showPartNo)   fields.push(`<div><b>Part No:</b> ${entry.product?.code || entry.productId}</div>`)
-    if (showPartDesc) fields.push(`<div><b>Part Desc:</b> ${entry.product?.name || ''}</div>`)
+    if (showPartNo)   fields.push(`<div><b>Part No:</b> ${entry.product?.id || entry.productId}</div>`)
+    if (showPartDesc) fields.push(`<div><b>Part Desc:</b> ${entry.product?.description || ''}</div>`)
     if (showOperator) fields.push(`<div><b>Operator:</b> ${entry.operator?.name || ''}</div>`)
     if (showStatus)   fields.push(`<div class="status">${normalizeStatus(entry.status).replace(/_/g, ' ')}</div>`)
 
@@ -142,7 +142,7 @@ function buildPrintHTML(entries, settings, qrCache) {
 <html>
 <head>
 <meta charset="utf-8"/>
-<title>Production Entries</title>
+<title>Part Numbers</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 @page{
@@ -226,8 +226,8 @@ function exportCSV(entries) {
   const rows = entries.map(e => [
     escapeId(e.entryId),
     escapeText(e.dateStr),
-    escapeText(e.product?.code  || e.productId),
-    escapeText(e.product?.name  || ''),
+    escapeText(e.product?.id || e.productId),
+    escapeText(e.product?.description || ''),
     escapeText(e.operator?.name || e.operatorId),
     escapeText(e.shift?.label   || e.shiftNo),
     escapeText(e.quantity),
@@ -235,7 +235,7 @@ function exportCSV(entries) {
   ].join(','))
   const csv = [headers.map(escapeText).join(','), ...rows].join('\r\n')
   const ts  = new Date().toISOString().slice(0, 10)
-  downloadFile(csv, `entries-${ts}.csv`, 'text/csv;charset=utf-8;')
+  downloadFile(csv, `part-numbers-${ts}.csv`, 'text/csv;charset=utf-8;')
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -402,7 +402,7 @@ export default function EntriesPage({ user, onNavigate }) {
     shiftNo: '',
   })
   const [formData, setFormData] = useState({
-    entryId: '', productId: '', shiftNo: '', quantity: 1,
+    entryId: '', productId: '', shiftNo: '',
     dateStr: new Date().toISOString().slice(0, 10),
     status: 'ACCEPTED', operatorId: '',
   })
@@ -479,14 +479,14 @@ export default function EntriesPage({ user, onNavigate }) {
       if (formMode === 'create') {
         const created = await window.api.createEntry({
           productId: formData.productId, shiftNo: Number(formData.shiftNo),
-          quantity: Number(formData.quantity), dateStr: formData.dateStr,
+          dateStr: formData.dateStr,
           status: normalizeStatus(formData.status),
           operatorId: canViewUsers ? formData.operatorId : user.id,
         })
         setEntries([created, ...entries])
       } else {
         const updated = await window.api.updateEntry(formData.entryId, {
-          shiftNo: Number(formData.shiftNo), quantity: Number(formData.quantity),
+          shiftNo: Number(formData.shiftNo),
           status: normalizeStatus(formData.status), dateStr: formData.dateStr,
           ...(canEditProducts ? { productId: formData.productId, operatorId: formData.operatorId } : {}),
         })
@@ -497,7 +497,7 @@ export default function EntriesPage({ user, onNavigate }) {
     finally { setSaving(false) }
   }
 
-  const editableEntry = (entry) => user?.role === 'ADMIN' || entry.operator?.id === user?.id
+  const editableEntry = (entry) => user?.role === 'ADMIN'
 
   // ── Filter ──────────────────────────────────────────────────────────────────
   const filteredEntries = entries.filter(e => {
@@ -539,8 +539,8 @@ export default function EntriesPage({ user, onNavigate }) {
     <div className="grid gap-6">
       {/* Page header */}
       <div className="p-6">
-        <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Entries</p>
-        <h1 className="text-4xl font-semibold text-slate-900">Production entries</h1>
+        <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Part no</p>
+        <h1 className="text-4xl font-semibold text-slate-900">Part numbers</h1>
         <p className="mt-2 max-w-3xl text-slate-600">
           Create, update, and delete entries with filtering and printing.
         </p>
@@ -556,7 +556,11 @@ export default function EntriesPage({ user, onNavigate }) {
               onChange={e => setFilters({...filters, productId: e.target.value})}
               className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none">
               <option value="">All Products</option>
-              {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {products.map(p => (
+                <option key={p.id} value={p.id}>
+                  {p.id}{p.description ? ` — ${p.description}` : ''}
+                </option>
+              ))}
             </select>
           </div>
           <div className="space-y-1.5">
@@ -588,16 +592,18 @@ export default function EntriesPage({ user, onNavigate }) {
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
           {user?.role === 'ADMIN'
-            ? 'Admin can manage all entries.'
-            : 'Operators can create and manage only their own entries.'}
+            ? 'Admin can manage all part numbers.'
+            : 'Operators can create new part numbers. Part number editing and deletion is available only to admins.'}
         </div>
-        {/* FIX 3: opens inline modal instead of navigating away */}
-        <button type="button"
-          onClick={() => setSettingsOpen(true)}
-          className="flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
-          <Settings size={14} />
-          Print settings
-        </button>
+        {/* Print settings — admin only */}
+        {user?.role === 'ADMIN' && (
+          <button type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <Settings size={14} />
+            Print settings
+          </button>
+        )}
 
         {/* Export — admin only */}
         {canEditProducts && (
@@ -708,7 +714,7 @@ export default function EntriesPage({ user, onNavigate }) {
                     <td className="px-4 py-4 font-mono font-semibold tracking-wide text-slate-900">
                       {entry.entryId}
                     </td>
-                    <td className="px-4 py-4">{entry.product?.name || entry.productId}</td>
+                    <td className="px-4 py-4">{entry.product?.id || entry.productId}</td>
                     <td className="px-4 py-4">{entry.operator?.name || entry.operatorId}</td>
                     <td className="px-4 py-4">{entry.shift?.label || entry.shiftNo}</td>
                     <td className="px-4 py-4 text-right tabular-nums">{entry.quantity}</td>
@@ -780,7 +786,11 @@ export default function EntriesPage({ user, onNavigate }) {
                   className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none disabled:bg-slate-100">
                   {products.length === 0
                     ? <option value="">No products</option>
-                    : products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    : products.map(p => (
+                      <option key={p.id} value={p.id}>
+                        {p.id}{p.description ? ` — ${p.description}` : ''}
+                      </option>
+                    ))}
                 </select>
               </label>
               <label className="space-y-2 text-sm text-slate-700">
@@ -798,12 +808,6 @@ export default function EntriesPage({ user, onNavigate }) {
                 <span>Date *</span>
                 <input type="date" value={formData.dateStr}
                   onChange={e => setFormData({...formData, dateStr: e.target.value})}
-                  required className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none" />
-              </label>
-              <label className="space-y-2 text-sm text-slate-700">
-                <span>Quantity *</span>
-                <input type="number" min="1" value={formData.quantity}
-                  onChange={e => setFormData({...formData, quantity: e.target.value})}
                   required className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none" />
               </label>
               {canViewUsers && (

@@ -72,7 +72,7 @@ export const registerProductHandlers = () => {
   ipcMain.handle('get-products', async () => {
     try {
       requireAuth()
-      return await prisma.product.findMany({ orderBy: { name: 'asc' } })
+      return await prisma.product.findMany({ orderBy: { id: 'asc' } })
     } catch (err) {
       throw toIpcError(err)
     }
@@ -81,17 +81,17 @@ export const registerProductHandlers = () => {
   ipcMain.handle('create-product', async (_, productData) => {
     try {
       requireAdmin()
-      assertPayload(productData, ['id', 'name', 'description'])
+      assertPayload(productData, ['id', 'quantity', 'description'])
 
       // Trim whitespace to avoid accidental duplicates
       const data = {
         id: String(productData.id).trim(),
-        name: String(productData.name).trim(),
+        quantity: Number(productData.quantity),
         description: String(productData.description ?? '').trim(),
       }
 
       if (!data.id) throw new AppError('Product ID cannot be empty.', 'VALIDATION_ERROR')
-      if (!data.name) throw new AppError('Product name cannot be empty.', 'VALIDATION_ERROR')
+      if (!data.quantity || data.quantity < 1) throw new AppError('Product quantity must be at least 1.', 'VALIDATION_ERROR')
 
       return await prisma.product.create({ data })
     } catch (err) {
@@ -106,13 +106,15 @@ export const registerProductHandlers = () => {
       if (!id) throw new AppError('Product ID is required.', 'VALIDATION_ERROR')
 
       const data = {}
-      if (changes.name !== undefined) data.name = String(changes.name).trim()
+      if (changes.quantity !== undefined) data.quantity = Number(changes.quantity)
       if (changes.description !== undefined) data.description = String(changes.description).trim()
 
       if (Object.keys(data).length === 0) {
         throw new AppError('No valid fields provided for update.', 'VALIDATION_ERROR')
       }
-      if (data.name === '') throw new AppError('Product name cannot be empty.', 'VALIDATION_ERROR')
+      if (data.quantity !== undefined && (data.quantity < 1 || isNaN(data.quantity))) {
+        throw new AppError('Product quantity must be at least 1.', 'VALIDATION_ERROR')
+      }
 
       return await prisma.product.update({ where: { id }, data })
     } catch (err) {
